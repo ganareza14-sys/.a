@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Untuk Kamu ❤️</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ff758c, #ffb199);
+      color: white;
+      text-align: center;
+      overflow-x: hidden;
+    }
+    .container { padding: 40px 20px; position: relative; z-index: 2; }
+    h1 { font-size: 3em; margin-bottom: 5px; animation: fadeDown 1.5s ease; }
+    h2 { font-weight: normal; margin-bottom: 15px; animation: fadeIn 2s ease; }
+    #countdown { font-size: 1.4em; margin-bottom: 20px; }
+    .heart { font-size: 60px; animation: pulse 1.2s infinite; }
+    .message { max-width: 650px; margin: 25px auto; font-size: 1.2em; line-height: 1.7; animation: fadeIn 3s ease; }
+    button {
+      background: white; color: #ff4b5c; border: none;
+      padding: 12px 25px; border-radius: 30px;
+      font-size: 16px; cursor: pointer; margin: 8px;
+      transition: 0.3s;
+    }
+    button:hover { transform: scale(1.1); }
+    .gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 30px; }
+    .gallery img {
+      width: 150px; height: 150px; object-fit: cover;
+      border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      cursor: pointer; transition: 0.3s;
+    }
+    .gallery img:hover { transform: scale(1.1); }
+    canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1; }
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; padding:20px; z-index: 3; }
+    .modal-content { background:white; color:#ff4b5c; padding:25px; border-radius:20px; max-width:500px; animation:fadeIn 1s ease; }
+    .lightbox img { max-width: 90vw; max-height: 80vh; border-radius: 15px; }
+    @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-30px);} to { opacity:1; transform:translateY(0);} }
+    @keyframes pulse { 0%{transform:scale(1);}50%{transform:scale(1.2);}100%{transform:scale(1);} }
+  </style>
+</head>
+<body>
+  <canvas id="hearts"></canvas>
+  <div class="container">
+    <h1>Happy Birthday, Sayang ❤️</h1>
+    <h2>Hari spesial untuk orang paling spesial di hidup aku</h2>
+    <div id="countdown"></div>
+    <div class="heart">💖</div>
+    <div class="message" id="typing"></div>
+    <button onclick="openLetter()">Buka Surat Cinta 💌</button>
+    <button onclick="playMusic()">Putar Lagu Kita 🎵</button>
+    <div class="gallery">
+      <img src="foto1.jpg" onclick="openImg(this.src)">
+      <img src="foto2.jpg" onclick="openImg(this.src)">
+      <img src="foto3.jpg" onclick="openImg(this.src)">
+    </div>
+  </div>
+
+  <div class="modal" id="letterModal">
+    <div class="modal-content">
+      <h2>Buat Kamu 🤍</h2>
+      <p>Aku bersyukur banget punya kamu. Semoga tahun ini penuh tawa, cinta, dan mimpi yang tercapai. Aku selalu ada buat kamu.</p>
+      <button onclick="closeLetter()">Tutup</button>
+    </div>
+  </div>
+
+  <div class="modal lightbox" id="imgModal" onclick="this.style.display='none'">
+    <img id="imgPreview">
+  </div>
+
+  <audio id="music" src="lagu.mp3"></audio>
+
+  <script>
+    const text = "Terima kasih sudah hadir di hidup aku, sudah sabar sama aku, dan selalu jadi alasan aku senyum tiap hari. Semoga semua hal baik datang ke kamu tahun ini.";
+    let i = 0;
+    function typeWriter() {
+      if (i < text.length) {
+        document.getElementById("typing").innerHTML += text.charAt(i);
+        i++; setTimeout(typeWriter, 40);
+      }
+    }
+    typeWriter();
+
+    function playMusic(){ document.getElementById('music').play(); }
+    function openLetter(){ document.getElementById('letterModal').style.display='flex'; }
+    function closeLetter(){ document.getElementById('letterModal').style.display='none'; }
+    function openImg(src){ document.getElementById('imgPreview').src=src; document.getElementById('imgModal').style.display='flex'; }
+
+    const countDate = new Date("2026-12-31T00:00:00").getTime();
+    setInterval(()=>{
+      const now = new Date().getTime();
+      const gap = countDate - now;
+      const d = Math.floor(gap/(1000*60*60*24));
+      const h = Math.floor((gap%(1000*60*60*24))/(1000*60*60));
+      const m = Math.floor((gap%(1000*60*60))/(1000*60));
+      const s = Math.floor((gap%(1000*60))/1000);
+      document.getElementById("countdown").innerHTML = `Menuju hari spesial berikutnya: ${d}h ${h}j ${m}m ${s}d`;
+    },1000);
+
+    const canvas = document.getElementById('hearts');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    let hearts = [];
+    for(let i=0;i<60;i++) hearts.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,size:Math.random()*20+10,speed:Math.random()*1+0.5});
+    function drawHearts(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='rgba(255,255,255,0.7)';
+      hearts.forEach(h=>{ ctx.beginPath(); ctx.arc(h.x,h.y,h.size/2,0,Math.PI*2); ctx.fill(); h.y+=h.speed; if(h.y>canvas.height)h.y=0; });
+      requestAnimationFrame(drawHearts);
+    }
+    drawHearts();
+  </script>
+</body>
+</html>
